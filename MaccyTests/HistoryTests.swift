@@ -425,6 +425,32 @@ extension SharedStateTests {
       try assertStorageCounts(items: 1, contents: 1)
     }
 
+    @Test("Cleaning up contents of bulk-deleted items")
+    func cleaningUpContentsOfBulkDeletedItems() throws {
+      let live = history.add(historyItem("live"))
+      let liveContent = live.item.contents[0]
+      let deleted = historyItem("deleted")
+      deleted.contents.append(HistoryItemContent(
+        type: NSPasteboard.PasteboardType.html.rawValue,
+        value: "<b>deleted</b>".data(using: .utf8)
+      ))
+      try Storage.shared.context.save()
+
+      // Maccy 2.4 cleared history like this, leaving contents behind that reference
+      // a missing item instead of nil.
+      try Storage.shared.context.delete(
+        model: HistoryItem.self,
+        where: #Predicate { $0.title == "deleted" }
+      )
+      try Storage.shared.context.save()
+      #expect(try Storage.shared.context.fetchCount(FetchDescriptor<HistoryItemContent>()) == 3)
+
+      #expect(try Storage.shared.cleanupOrphanedContents() == 2)
+      #expect(try Storage.shared.cleanupOrphanedContents() == 0)
+      #expect(live.item.contents == [liveContent])
+      try assertStorageCounts(items: 1, contents: 1)
+    }
+
     @Test("Removing unpersistable contents")
     func removingUnpersistableContents() throws {
       let live = history.add(historyItem("live"))
