@@ -46,7 +46,7 @@ jobs:
           set -o pipefail
           xcodebuild build -project Maccy.xcodeproj -scheme Maccy -configuration Release \
             -derivedDataPath build -skipMacroValidation -skipPackagePluginValidation \
-            $SIGN_ARGS 2>&1 | tail -60
+            $SIGN_ARGS SWIFT_OPTIMIZATION_LEVEL=-Osize 2>&1 | tail -60
 
       - name: Change bundle id, disable Sparkle and re-sign
         run: |
