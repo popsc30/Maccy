@@ -1,0 +1,63 @@
+# Fork-only: build an ad-hoc signed, unsandboxed Maccy with its own bundle id
+# and Sparkle updates disabled, so it can run next to the official app.
+name: Fork build
+
+on:
+  push:
+    branches: ["**"]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  SIGN_ARGS: CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= PROVISIONING_PROFILE_SPECIFIER=
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select latest Xcode
+        run: |
+          XCODE=$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)
+          sudo xcode-select -s "$XCODE"
+          xcodebuild -version
+
+      - uses: actions/cache@v4
+        with:
+          path: build/SourcePackages
+          key: spm-${{ hashFiles('Maccy.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
+
+      - name: Unit tests
+        run: |
+          set -o pipefail
+          xcodebuild test -project Maccy.xcodeproj -scheme Maccy \
+            -only-testing:MaccyTests -derivedDataPath build \
+            -skipMacroValidation -skipPackagePluginValidation $SIGN_ARGS 2>&1 | tail -150
+
+      - name: Build
+        run: |
+          set -o pipefail
+          xcodebuild build -project Maccy.xcodeproj -scheme Maccy -configuration Release \
+            -derivedDataPath build -skipMacroValidation -skipPackagePluginValidation \
+            $SIGN_ARGS PRODUCT_BUNDLE_IDENTIFIER=org.p0deje.Maccy.fork \
+            CODE_SIGN_ENTITLEMENTS=.github/fork/Maccy.entitlements 2>&1 | tail -60
+
+      - name: Disable Sparkle and re-sign
+        run: |
+          APP=build/Build/Products/Release/Maccy.app
+          /usr/libexec/PlistBuddy -c "Delete :SUFeedURL" "$APP/Contents/Info.plist"
+          /usr/libexec/PlistBuddy -c "Add :SUEnableAutomaticChecks bool false" "$APP/Contents/Info.plist"
+          codesign --force --deep --sign - --entitlements .github/fork/Maccy.entitlements "$APP"
+          codesign -dv --entitlements - "$APP" 2>&1 | head -20
+          ditto -c -k --keepParent "$APP" Maccy.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Maccy-${{ github.sha }}
+          path: Maccy.zip
+          retention-days: 14
