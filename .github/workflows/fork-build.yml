@@ -21,9 +21,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Select latest Xcode
+      # Xcode 26.6 (Swift 6.3.3) crashes optimizing FloatingPanel.deinit; upstream builds with 26.5.
+      - name: Select Xcode 26.5
         run: |
-          XCODE=$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)
+          ls -d /Applications/Xcode_*.app
+          XCODE=$(ls -d /Applications/Xcode_26.5*.app | sort -V | tail -1)
           sudo xcode-select -s "$XCODE"
           xcodebuild -version
 
