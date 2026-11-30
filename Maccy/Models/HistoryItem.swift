@@ -75,6 +75,9 @@ class HistoryItem {
   private static let imageTypes: [NSPasteboard.PasteboardType] = StorageType.images.types
 
   var application: String?
+  // Copied from a floating panel (e.g. dictation or input method) of `application`
+  // while another application was active.
+  var fromPanel: Bool = false
   var firstCopiedAt: Date = Date.now
   var lastCopiedAt: Date = Date.now
   var numberOfCopies: Int = 1

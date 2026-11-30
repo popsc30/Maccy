@@ -37,7 +37,32 @@ class Clipboard {
   private var enabledTypes: Set<NSPasteboard.PasteboardType> { Defaults[.enabledPasteboardTypes] }
   private var disabledTypes: Set<NSPasteboard.PasteboardType> { supportedTypes.subtracting(enabledTypes) }
 
-  private var sourceApp: NSRunningApplication? { NSWorkspace.shared.frontmostApplication }
+  // Input method candidate windows, dictation bubbles and screenshot tools write to
+  // the pasteboard from floating panels that don't activate their app, so the frontmost
+  // application is not the one that copied. Remember the app owning the window under
+  // the last click to attribute such copies correctly.
+  private struct Click {
+    let date: Date
+    let app: pid_t
+    let frontmostApp: pid_t?
+  }
+  private var lastClick: Click?
+  private var clickMonitor: Any?
+
+  private var frontmostApp: NSRunningApplication? { NSWorkspace.shared.frontmostApplication }
+
+  private var sourceApp: (app: NSRunningApplication?, fromPanel: Bool) {
+    let frontmostApp = self.frontmostApp
+    guard let lastClick,
+          lastClick.app != frontmostApp?.processIdentifier,
+          lastClick.frontmostApp == frontmostApp?.processIdentifier,
+          Date.now.timeIntervalSince(lastClick.date) < Defaults[.clipboardCheckInterval] + 0.5,
+          let clickedApp = NSRunningApplication(processIdentifier: lastClick.app) else {
+      return (frontmostApp, false)
+    }
+
+    return (clickedApp, true)
+  }
 
   init() {
     changeCount = pasteboard.changeCount
@@ -52,6 +77,12 @@ class Clipboard {
   }
 
   func start() {
+    if clickMonitor == nil {
+      clickMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { _ in
+        self.recordClick()
+      }
+    }
+
     timer = Timer.scheduledTimer(
       timeInterval: Defaults[.clipboardCheckInterval],
       target: self,
@@ -64,6 +95,35 @@ class Clipboard {
   func restart() {
     timer?.invalidate()
     start()
+  }
+
+  private func recordClick() {
+    let frontmostApp = NSWorkspace.shared.frontmostApplication?.processIdentifier
+    let location = NSEvent.mouseLocation
+    guard let screenHeight = NSScreen.screens.first?.frame.height,
+          let windows = CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as? [[String: Any]] else {
+      lastClick = nil
+      return
+    }
+
+    // Window bounds use a top-left origin on the main screen.
+    let point = CGPoint(x: location.x, y: screenHeight - location.y)
+    let window = windows.first { window in
+      guard let bounds = window[kCGWindowBounds as String] as? NSDictionary,
+            let rect = CGRect(dictionaryRepresentation: bounds),
+            (window[kCGWindowAlpha as String] as? Double ?? 1) > 0 else {
+        return false
+      }
+      return rect.contains(point)
+    }
+
+    guard let app = window?[kCGWindowOwnerPID as String] as? pid_t,
+          app != ProcessInfo.processInfo.processIdentifier else {
+      lastClick = nil
+      return
+    }
+
+    lastClick = Click(date: .now, app: app, frontmostApp: frontmostApp)
   }
 
   func isPersistable(_ type: NSPasteboard.PasteboardType) -> Bool {
@@ -187,7 +247,8 @@ class Clipboard {
       return
     }
 
-    if let sourceAppBundle = sourceApp?.bundleIdentifier, shouldIgnore(sourceAppBundle) {
+    let sourceApp = self.sourceApp
+    if let sourceAppBundle = sourceApp.app?.bundleIdentifier, shouldIgnore(sourceAppBundle) {
       return
     }
 
@@ -233,7 +294,8 @@ class Clipboard {
       try? History.shared.insertIntoStorage(historyItem)
     }
 
-    historyItem.application = sourceApp?.bundleIdentifier
+    historyItem.application = sourceApp.app?.bundleIdentifier
+    historyItem.fromPanel = sourceApp.fromPanel
     historyItem.title = historyItem.generateTitle()
 
     onNewCopyHooks.forEach({ $0(historyItem) })
@@ -299,7 +361,7 @@ class Clipboard {
   // - Chrome Remote Desktop (https://github.com/p0deje/Maccy/issues/948)
   // - Netbeans (https://github.com/p0deje/Maccy/issues/879)
   private func sync() {
-    guard let app = sourceApp,
+    guard let app = frontmostApp,
           app.bundleURL?.lastPathComponent == "Chrome Remote Desktop.app" ||
             app.localizedName?.contains("NetBeans") == true else {
       return

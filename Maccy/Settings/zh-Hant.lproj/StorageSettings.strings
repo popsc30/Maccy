@@ -12,3 +12,12 @@
 "FirstCopiedAt" = "首次拷貝時間";
 "NumberOfCopies" = "拷貝次數";
 "SortByTooltip" = "預設：上次拷貝時間。";
+"ClearByApplication" = "依 App 清除：";
+"ClearByApplicationDescription" = "已釘選的項目會保留。";
+"ClearSelected" = "清除所選…";
+"ClearSelectedAlert" = "清除所選 App 複製的 %lld 筆記錄？";
+"ClearSelectedConfirm" = "清除";
+"FromPanel" = "%@（浮動視窗）";
+"SourceUsage" = "%lld 筆 · %@";
+"UnknownApplication" = "未知 App";
+"NoUnpinnedItems" = "沒有未釘選的項目。";

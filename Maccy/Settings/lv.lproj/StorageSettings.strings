@@ -12,3 +12,12 @@
 "FirstCopiedAt" = "Pirmās kopijas laiks";
 "NumberOfCopies" = "Kopiju skaits";
 "SortByTooltip" = "Noklusējums: pēdējās kopijas laiks.";
+"ClearByApplication" = "Clear by app:";
+"ClearByApplicationDescription" = "Pinned items are kept.";
+"ClearSelected" = "Clear Selected…";
+"ClearSelectedAlert" = "Clear %lld items copied from the selected apps?";
+"ClearSelectedConfirm" = "Clear";
+"FromPanel" = "%@ (floating window)";
+"SourceUsage" = "%lld items · %@";
+"UnknownApplication" = "Unknown app";
+"NoUnpinnedItems" = "No unpinned items.";

@@ -12,3 +12,12 @@
 "FirstCopiedAt" = "पहली प्रति का समय";
 "NumberOfCopies" = "प्रतियों की संख्या";
 "SortByTooltip" = "डिफ़ॉल्ट: अंतिम प्रति का समय।";
+"ClearByApplication" = "Clear by app:";
+"ClearByApplicationDescription" = "Pinned items are kept.";
+"ClearSelected" = "Clear Selected…";
+"ClearSelectedAlert" = "Clear %lld items copied from the selected apps?";
+"ClearSelectedConfirm" = "Clear";
+"FromPanel" = "%@ (floating window)";
+"SourceUsage" = "%lld items · %@";
+"UnknownApplication" = "Unknown app";
+"NoUnpinnedItems" = "No unpinned items.";

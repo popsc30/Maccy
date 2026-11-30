@@ -12,3 +12,12 @@
 "NumberOfCopies" = "Sao chép nhiều nhất";
 "SortByTooltip" = "Mặc định: Sao chép mới nhất.";
 "CurrentSizeTooltip" = "Dung lượng hiện đang chiếm trên ổ đĩa.";
+"ClearByApplication" = "Clear by app:";
+"ClearByApplicationDescription" = "Pinned items are kept.";
+"ClearSelected" = "Clear Selected…";
+"ClearSelectedAlert" = "Clear %lld items copied from the selected apps?";
+"ClearSelectedConfirm" = "Clear";
+"FromPanel" = "%@ (floating window)";
+"SourceUsage" = "%lld items · %@";
+"UnknownApplication" = "Unknown app";
+"NoUnpinnedItems" = "No unpinned items.";

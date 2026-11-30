@@ -177,6 +177,7 @@ class History: ItemsContainer { // swiftlint:disable:this type_body_length
       item.title = existingHistoryItem.title
       if !item.fromMaccy {
         item.application = existingHistoryItem.application
+        item.fromPanel = existingHistoryItem.fromPanel
       }
       logger.info("Removing duplicate item '\(item.title)'")
       if let existingDecorator = firstStoredItem(where: { $0.item == existingHistoryItem }) {
@@ -315,6 +316,43 @@ class History: ItemsContainer { // swiftlint:disable:this type_body_length
     filteredPinnedItems.removeAll { $0 == item }
     filteredUnpinnedItems.removeAll { $0 == item }
     sessionLog.removeValues { $0 == item.item }
+
+    updateUnpinnedShortcuts()
+    Task {
+      AppState.shared.popup.needsResize = true
+    }
+  }
+
+  struct Source: Hashable {
+    let application: String?
+    let fromPanel: Bool
+
+    init(_ item: HistoryItem) {
+      application = item.application
+      fromPanel = item.fromPanel
+    }
+  }
+
+  var unpinnedItemsBySource: [Source: [HistoryItemDecorator]] {
+    Dictionary(grouping: allUnpinnedItems) { Source($0.item) }
+  }
+
+  @MainActor
+  func clear(sources: Set<Source>) {
+    let removed = Set(allUnpinnedItems.filter { sources.contains(Source($0.item)) })
+    guard !removed.isEmpty else { return }
+
+    withLogging("Clearing history of \(sources.count) sources") {
+      removed.forEach(cleanup)
+      removed.forEach { deleteFromStorage($0.item) }
+      Storage.shared.context.processPendingChanges()
+      try? Storage.shared.context.save()
+    }
+
+    allUnpinnedItems.removeAll { removed.contains($0) }
+    filteredUnpinnedItems.removeAll { removed.contains($0) }
+    let removedItems = Set(removed.map(\.item))
+    sessionLog.removeValues { removedItems.contains($0) }
 
     updateUnpinnedShortcuts()
     Task {

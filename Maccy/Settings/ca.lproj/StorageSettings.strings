@@ -12,3 +12,12 @@
 "SizeTooltip" = "Nombre d'elements guardats a l'històric.\nPer defecte: 200.";
 "LastCopiedAt" = "Temps de l'última còpia";
 "CurrentSizeTooltip" = "";
+"ClearByApplication" = "Clear by app:";
+"ClearByApplicationDescription" = "Pinned items are kept.";
+"ClearSelected" = "Clear Selected…";
+"ClearSelectedAlert" = "Clear %lld items copied from the selected apps?";
+"ClearSelectedConfirm" = "Clear";
+"FromPanel" = "%@ (floating window)";
+"SourceUsage" = "%lld items · %@";
+"UnknownApplication" = "Unknown app";
+"NoUnpinnedItems" = "No unpinned items.";

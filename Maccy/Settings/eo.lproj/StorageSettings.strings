@@ -12,3 +12,12 @@
 "FirstCopiedAt" = "Momento de unua kopio";
 "NumberOfCopies" = "Nombro de kopioj";
 "SortByTooltip" = "Defaŭlta: Momento de lasta kopio.";
+"ClearByApplication" = "Clear by app:";
+"ClearByApplicationDescription" = "Pinned items are kept.";
+"ClearSelected" = "Clear Selected…";
+"ClearSelectedAlert" = "Clear %lld items copied from the selected apps?";
+"ClearSelectedConfirm" = "Clear";
+"FromPanel" = "%@ (floating window)";
+"SourceUsage" = "%lld items · %@";
+"UnknownApplication" = "Unknown app";
+"NoUnpinnedItems" = "No unpinned items.";

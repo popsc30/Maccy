@@ -12,3 +12,12 @@
 "Text" = "អត្ថបទ";
 "Images" = "រូបភាព";
 "SizeTooltip" = "ចំនួនធាតុប្រវត្តិដែលត្រូវរក្សាទុក។\nលំនាំដើម: 200។";
+"ClearByApplication" = "Clear by app:";
+"ClearByApplicationDescription" = "Pinned items are kept.";
+"ClearSelected" = "Clear Selected…";
+"ClearSelectedAlert" = "Clear %lld items copied from the selected apps?";
+"ClearSelectedConfirm" = "Clear";
+"FromPanel" = "%@ (floating window)";
+"SourceUsage" = "%lld items · %@";
+"UnknownApplication" = "Unknown app";
+"NoUnpinnedItems" = "No unpinned items.";

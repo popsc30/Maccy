@@ -44,12 +44,12 @@ jobs:
           set -o pipefail
           xcodebuild build -project Maccy.xcodeproj -scheme Maccy -configuration Release \
             -derivedDataPath build -skipMacroValidation -skipPackagePluginValidation \
-            $SIGN_ARGS PRODUCT_BUNDLE_IDENTIFIER=org.p0deje.Maccy.fork \
-            CODE_SIGN_ENTITLEMENTS=.github/fork/Maccy.entitlements 2>&1 | tail -60
+            $SIGN_ARGS 2>&1 | tail -60
 
-      - name: Disable Sparkle and re-sign
+      - name: Change bundle id, disable Sparkle and re-sign
         run: |
           APP=build/Build/Products/Release/Maccy.app
+          /usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier org.p0deje.Maccy.fork" "$APP/Contents/Info.plist"
           /usr/libexec/PlistBuddy -c "Delete :SUFeedURL" "$APP/Contents/Info.plist"
           /usr/libexec/PlistBuddy -c "Add :SUEnableAutomaticChecks bool false" "$APP/Contents/Info.plist"
           codesign --force --deep --sign - --entitlements .github/fork/Maccy.entitlements "$APP"

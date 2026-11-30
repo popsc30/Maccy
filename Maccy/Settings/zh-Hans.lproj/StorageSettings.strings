@@ -12,3 +12,12 @@
 "FirstCopiedAt" = "首次复制时间";
 "NumberOfCopies" = "复制次数";
 "SortByTooltip" = "默认：上次复制时间。";
+"ClearByApplication" = "按应用清除：";
+"ClearByApplicationDescription" = "已固定的条目会保留。";
+"ClearSelected" = "清除所选…";
+"ClearSelectedAlert" = "清除所选应用复制的 %lld 条记录？";
+"ClearSelectedConfirm" = "清除";
+"FromPanel" = "%@（浮动窗口）";
+"SourceUsage" = "%lld 条 · %@";
+"UnknownApplication" = "未知应用";
+"NoUnpinnedItems" = "没有未固定的条目。";

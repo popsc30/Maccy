@@ -228,6 +228,28 @@ extension SharedStateTests {
       try assertStorageCounts(items: 1, contents: 1)
     }
 
+    @Test("Clearing by source")
+    func clearingBySource() throws {
+      func add(_ value: String, application: String, fromPanel: Bool = false) -> HistoryItemDecorator {
+        let item = historyItem(value)
+        item.application = application
+        item.fromPanel = fromPanel
+        return history.add(item)
+      }
+      let foo = add("foo", application: "com.example.foo")
+      let bar = add("bar", application: "com.example.bar")
+      let dictation = add("dictation", application: "com.example.bar", fromPanel: true)
+      let pinned = add("pinned", application: "com.example.foo")
+      history.togglePin(pinned)
+
+      #expect(history.unpinnedItemsBySource.count == 3)
+      history.clear(sources: [History.Source(foo.item), History.Source(dictation.item)])
+
+      #expect(Set(history.items.toArray()) == [bar, pinned])
+      #expect(Array(history.unpinnedItemsBySource.keys) == [History.Source(bar.item)])
+      try assertStorageCounts(items: 2, contents: 2)
+    }
+
     @Test("Clearing all")
     func clearingAll() throws {
       history.add(historyItem("foo"))

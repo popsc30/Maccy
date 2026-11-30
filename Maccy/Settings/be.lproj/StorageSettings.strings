@@ -12,3 +12,12 @@
 "SizeTooltip" = "Колькасць элементаў, якія будуць захоўвацца.\nПадставова: 200.";
 "SortBy" = "Сартаваць па:";
 "CurrentSizeTooltip" = "Бягучы памер на дыску.";
+"ClearByApplication" = "Clear by app:";
+"ClearByApplicationDescription" = "Pinned items are kept.";
+"ClearSelected" = "Clear Selected…";
+"ClearSelectedAlert" = "Clear %lld items copied from the selected apps?";
+"ClearSelectedConfirm" = "Clear";
+"FromPanel" = "%@ (floating window)";
+"SourceUsage" = "%lld items · %@";
+"UnknownApplication" = "Unknown app";
+"NoUnpinnedItems" = "No unpinned items.";
