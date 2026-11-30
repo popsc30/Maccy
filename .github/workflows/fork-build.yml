@@ -17,15 +17,18 @@ env:
 jobs:
   build:
     runs-on: macos-26
+    strategy:
+      fail-fast: false
+      matrix:
+        xcode: ["26.4.1", "26.3"]
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
 
-      # Xcode 26.6 (Swift 6.3.3) crashes optimizing FloatingPanel.deinit; upstream builds with 26.5.
-      - name: Select Xcode 26.5
+      # Xcode 26.5 and 26.6 crash optimizing FloatingPanel.deinit in Release.
+      - name: Select Xcode ${{ matrix.xcode }}
         run: |
-          ls -d /Applications/Xcode_*.app
-          XCODE=$(ls -d /Applications/Xcode_26.5*.app | sort -V | tail -1)
+          XCODE=/Applications/Xcode_${{ matrix.xcode }}.app
           sudo xcode-select -s "$XCODE"
           xcodebuild -version
 
@@ -35,6 +38,7 @@ jobs:
           key: spm-${{ hashFiles('Maccy.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
 
       - name: Unit tests
+        if: matrix.xcode == '26.4.1'
         run: |
           set -o pipefail
           xcodebuild test -project Maccy.xcodeproj -scheme Maccy \
@@ -46,7 +50,7 @@ jobs:
           set -o pipefail
           xcodebuild build -project Maccy.xcodeproj -scheme Maccy -configuration Release \
             -derivedDataPath build -skipMacroValidation -skipPackagePluginValidation \
-            $SIGN_ARGS SWIFT_OPTIMIZATION_LEVEL=-Osize 2>&1 | tail -60
+            $SIGN_ARGS 2>&1 | tail -60
 
       - name: Change bundle id, disable Sparkle and re-sign
         run: |
@@ -60,6 +64,6 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: Maccy-${{ github.sha }}
+          name: Maccy-${{ github.sha }}-xcode-${{ matrix.xcode }}
           path: Maccy.zip
           retention-days: 14
