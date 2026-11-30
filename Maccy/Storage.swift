@@ -34,23 +34,34 @@ class Storage {
     }
   }
 
+  // Older versions bulk-deleted history items without their contents. Such contents
+  // still reference the deleted item, so they don't match `item == nil` and have to be
+  // found by comparing against the contents of the items that still exist.
   func cleanupOrphanedContents() throws -> Int {
-    let descriptor = FetchDescriptor<HistoryItemContent>(
-      predicate: #Predicate { $0.item == nil }
-    )
-    let count = try context.fetchCount(descriptor)
-    guard count > 0 else {
+    let items = try context.fetch(FetchDescriptor<HistoryItem>())
+    let liveIDs = Set(items.flatMap { $0.contents.map(\.persistentModelID) })
+
+    var descriptor = FetchDescriptor<HistoryItemContent>()
+    descriptor.propertiesToFetch = [\.type]
+    let orphanedIDs = try context.fetch(descriptor)
+      .map(\.persistentModelID)
+      .filter { !liveIDs.contains($0) }
+    guard !orphanedIDs.isEmpty else {
       return 0
     }
 
-    try context.delete(
-      model: HistoryItemContent.self,
-      where: #Predicate { $0.item == nil }
-    )
+    // Keep the number of bound SQL variables low.
+    for start in stride(from: 0, to: orphanedIDs.count, by: 500) {
+      let batch = Array(orphanedIDs[start..<min(start + 500, orphanedIDs.count)])
+      try context.delete(
+        model: HistoryItemContent.self,
+        where: #Predicate { batch.contains($0.persistentModelID) }
+      )
+    }
     context.processPendingChanges()
     try context.save()
 
-    return count
+    return orphanedIDs.count
   }
 
   func removeUnpersistableContents() throws -> Int {
